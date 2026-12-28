@@ -1,6 +1,6 @@
 # RagFlow
 
-**RagFlow** is a powerful AI chat assistant built with Electron, Vue 3, and TypeScript. It combines custom AI model providers with Retrieval-Augmented Generation (RAG) capabilities to deliver context-aware, intelligent conversations.
+**RagFlow** is a powerful AI chat assistant built with Electron, React, and TypeScript. It combines custom AI model providers with Retrieval-Augmented Generation (RAG) capabilities to deliver context-aware, intelligent conversations.
 
 ## Features
 
@@ -13,7 +13,7 @@
 
 ## Tech Stack
 
-- **Frontend**: Vue 3, TypeScript, Naive UI
+- **Frontend**: React, TypeScript, React Router, Ant Design
 - **Backend**: Electron, Node.js
 - **Database**: SQLite with Prisma ORM
 - **Vector Search**: sqlite-vec for embeddings
@@ -52,8 +52,6 @@ npm run preview
 ## Recommended IDE Setup
 
 - [VS Code](https://code.visualstudio.com/)
-- [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
-- [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin)
 
 ## License
 

@@ -1,4 +1,4 @@
-import vue from '@vitejs/plugin-vue';
+import react from '@vitejs/plugin-react';
 import { defineConfig, externalizeDepsPlugin } from 'electron-vite';
 import { resolve } from 'path';
 
@@ -31,6 +31,6 @@ export default defineConfig({
         '@generated': resolve('src/generated')
       }
     },
-    plugins: [vue()]
+    plugins: [react()]
   }
 });
