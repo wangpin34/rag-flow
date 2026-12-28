@@ -1,16 +1,16 @@
 import {
-  InfoCircleOutlined,
-  MenuFoldOutlined,
-  QuestionCircleOutlined,
-  SettingOutlined,
-  EditOutlined,
+    EditOutlined,
+    InfoCircleOutlined,
+    MenuFoldOutlined,
+    QuestionCircleOutlined,
+    SettingOutlined,
 } from '@ant-design/icons';
 import { App as AntdApp, Button, ConfigProvider, Space, theme } from 'antd';
 import { useCallback, useRef, useState, type PointerEvent } from 'react';
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import ChatList from './components/ChatList';
-import ChatView from './pages/ChatView';
 import type { LayoutContext } from './layout-context';
+import ChatView from './pages/ChatView';
 import SettingsPage from './pages/SettingsPage';
 
 const BORDER = '1px solid rgba(255, 255, 255, 0.09)';
@@ -126,7 +126,19 @@ function MainLayout() {
 
 export default function App() {
   return (
-    <ConfigProvider theme={{ algorithm: theme.darkAlgorithm }}>
+    <ConfigProvider
+      theme={{
+        algorithm: (seed, map) => ({
+          ...theme.darkAlgorithm(seed, map),
+          colorPrimary: '#B87333',
+          colorLink: '#d69a60',
+          colorLinkHover: '#e6b486',
+          colorLinkActive: '#b87333',
+        }),
+        token: { colorPrimary: '#B87333' },
+        components: { Button: { primaryColor: '#17120e' } },
+      }}
+    >
       <AntdApp style={{ height: '100%' }}>
         <Routes>
           <Route path="/" element={<Navigate to="/chat" replace />} />

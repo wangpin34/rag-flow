@@ -53,7 +53,7 @@ export default function SettingsPage() {
                 borderRadius: 6,
                 fontSize: 14,
                 textDecoration: 'none',
-                background: isActive ? 'rgba(255,255,255,0.1)' : 'transparent',
+                background: isActive ? 'rgba(184,115,51,0.16)' : 'transparent',
                 color: isActive ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.55)',
                 fontWeight: isActive ? 500 : 400,
               })}

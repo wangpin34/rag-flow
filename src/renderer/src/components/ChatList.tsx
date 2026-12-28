@@ -1,7 +1,7 @@
 import { MessageOutlined } from '@ant-design/icons';
 import { Empty, List } from 'antd';
 import { useEffect, useState } from 'react';
-import { useNavigate, useMatch } from 'react-router-dom';
+import { useMatch, useNavigate } from 'react-router-dom';
 
 interface Chat {
   id: number;
@@ -69,7 +69,7 @@ export default function ChatList({ refreshKey }: Props) {
           style={{
             cursor: 'pointer',
             padding: '10px 16px',
-            background: selectedChatId === chat.id ? 'rgba(255,255,255,0.08)' : undefined,
+            background: selectedChatId === chat.id ? 'rgba(184,115,51,0.16)' : undefined,
           }}
         >
           <List.Item.Meta

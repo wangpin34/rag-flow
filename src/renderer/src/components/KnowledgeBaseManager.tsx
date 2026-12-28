@@ -1,21 +1,21 @@
 import { CloudUploadOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  App,
-  Button,
-  Divider,
-  Empty,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Select,
-  Space,
-  Spin,
-  Switch,
-  Table,
-  Tabs,
-  Tag,
-  Typography,
+    App,
+    Button,
+    Divider,
+    Empty,
+    Form,
+    Input,
+    InputNumber,
+    Modal,
+    Select,
+    Space,
+    Spin,
+    Switch,
+    Table,
+    Tabs,
+    Tag,
+    Typography,
 } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -760,7 +760,7 @@ export default function KnowledgeBaseManager() {
                     padding: '10px 14px',
                     cursor: 'pointer',
                     borderBottom: '1px solid rgba(255,255,255,0.05)',
-                    background: selectedKb?.id === kb.id ? 'rgba(255,255,255,0.08)' : 'transparent',
+                    background: selectedKb?.id === kb.id ? 'rgba(184,115,51,0.16)' : 'transparent',
                   }}
                 >
                   <div

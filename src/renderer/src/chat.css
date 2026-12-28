@@ -54,7 +54,7 @@
   display: inline-block;
   margin-left: 2px;
   animation: blink 1s infinite;
-  color: #18a058;
+  color: #d69a60;
 }
 
 /* Thinking block */
@@ -114,9 +114,9 @@
   gap: 4px;
   padding: 3px 8px 3px 6px;
   border-radius: 4px;
-  background: #252530;
-  border: 1px solid #36364a;
-  color: #9090b0;
+  background: #30271f;
+  border: 1px solid #594334;
+  color: #d4b79e;
   font-size: 11px;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
@@ -125,9 +125,9 @@
 }
 
 .source-chip:hover {
-  background: #2e2e42;
-  border-color: #5050a0;
-  color: #c0c0e0;
+  background: #473226;
+  border-color: #b87333;
+  color: #f0d7c1;
 }
 
 .source-chip-icon {
@@ -139,7 +139,7 @@
 
 .source-chip-index {
   font-weight: 600;
-  color: #7070c0;
+  color: #d69a60;
   flex-shrink: 0;
 }
 
@@ -272,7 +272,7 @@
 }
 
 .markdown-body a {
-  color: #18a058;
+  color: #d69a60;
   text-decoration: none;
 }
 
