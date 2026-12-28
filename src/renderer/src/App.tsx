@@ -88,14 +88,21 @@ function MainLayout() {
               onClick={() => navigate('/chat')}
             />
           </div>
+          <div style={{ padding: '4px 16px 12px' }}>
+            <Button
+              block
+              icon={<SettingOutlined />}
+              onClick={() => navigate('/settings')}
+              style={{ justifyContent: 'flex-start' }}
+            >
+              Settings
+            </Button>
+          </div>
           <div style={{ flex: 1, overflowY: 'auto' }}>
             <ChatList refreshKey={chatListKey} />
           </div>
           <div style={{ padding: 8, borderTop: BORDER }}>
             <Space direction="vertical" size={4} style={{ width: '100%' }}>
-              <Button type="text" block icon={<SettingOutlined />} onClick={() => navigate('/settings')}>
-                Settings
-              </Button>
               <Button type="text" block icon={<InfoCircleOutlined />} onClick={() => console.log('About clicked')}>
                 About
               </Button>
