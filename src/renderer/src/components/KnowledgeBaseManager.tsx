@@ -21,7 +21,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const { Text } = Typography;
 
-const BORDER = '1px solid rgba(255,255,255,0.1)';
+const BORDER = '1px solid var(--app-border)';
 const FILE_ACCEPT = '.txt,.md,.json,.csv,.html,.xml';
 const preStyle = {
   whiteSpace: 'pre-wrap',
@@ -500,8 +500,8 @@ export default function KnowledgeBaseManager() {
                   alignItems: 'center',
                   gap: 12,
                   padding: '8px 12px',
-                  background: 'rgba(255,255,255,0.05)',
-                  borderBottom: '1px solid rgba(255,255,255,0.08)',
+                  background: 'var(--app-surface-muted)',
+                  borderBottom: '1px solid var(--app-border)',
                 }}
               >
                 <Tag style={{ margin: 0 }}>Chunk {chunk.chunkIndex + 1}</Tag>
@@ -662,8 +662,8 @@ export default function KnowledgeBaseManager() {
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '8px 14px',
-                    background: 'rgba(255,255,255,0.05)',
-                    borderBottom: '1px solid rgba(255,255,255,0.08)',
+                    background: 'var(--app-surface-muted)',
+                    borderBottom: '1px solid var(--app-border)',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
@@ -687,14 +687,14 @@ export default function KnowledgeBaseManager() {
                 </div>
                 {r.chunks && r.chunks.length ? (
                   r.chunks.map((chunk: any) => (
-                    <div key={chunk.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                    <div key={chunk.id} style={{ borderBottom: '1px solid var(--app-border)' }}>
                       <div
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           gap: 8,
                           padding: '5px 14px',
-                          background: 'rgba(255,255,255,0.02)',
+                          background: 'var(--app-surface-subtle)',
                         }}
                       >
                         <Tag style={{ margin: 0, fontSize: 11 }}>Chunk {chunk.chunkIndex + 1}</Tag>
@@ -724,7 +724,7 @@ export default function KnowledgeBaseManager() {
           style={{
             width: 220,
             flexShrink: 0,
-            borderRight: '1px solid rgba(255,255,255,0.09)',
+            borderRight: '1px solid var(--app-border)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
@@ -759,7 +759,7 @@ export default function KnowledgeBaseManager() {
                   style={{
                     padding: '10px 14px',
                     cursor: 'pointer',
-                    borderBottom: '1px solid rgba(255,255,255,0.05)',
+                    borderBottom: '1px solid var(--app-border)',
                     background: selectedKb?.id === kb.id ? 'rgba(184,115,51,0.16)' : 'transparent',
                   }}
                 >
@@ -884,7 +884,7 @@ export default function KnowledgeBaseManager() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: '6px 12px',
-                        borderBottom: '1px solid rgba(255,255,255,0.06)',
+                        borderBottom: '1px solid var(--app-border)',
                       }}
                     >
                       <Space size={8}>

@@ -1,4 +1,11 @@
 :root {
+  color-scheme: dark;
+  --app-background: #141414;
+  --app-text: rgba(255, 255, 255, 0.88);
+  --app-text-secondary: rgba(255, 255, 255, 0.55);
+  --app-border: rgba(255, 255, 255, 0.1);
+  --app-surface-muted: rgba(255, 255, 255, 0.05);
+  --app-surface-subtle: rgba(255, 255, 255, 0.02);
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -7,6 +14,16 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app-background: #ffffff;
+  --app-text: rgba(0, 0, 0, 0.88);
+  --app-text-secondary: rgba(0, 0, 0, 0.65);
+  --app-border: rgba(0, 0, 0, 0.12);
+  --app-surface-muted: rgba(0, 0, 0, 0.04);
+  --app-surface-subtle: rgba(0, 0, 0, 0.02);
 }
 
 * {
@@ -20,6 +37,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   overflow: hidden;
+  background: var(--app-background);
+  color: var(--app-text);
 }
 
 #app {

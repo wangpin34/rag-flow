@@ -1,19 +1,19 @@
 import {
-    EditOutlined,
-    InfoCircleOutlined,
-    MenuFoldOutlined,
-    QuestionCircleOutlined,
-    SettingOutlined,
+  EditOutlined,
+  InfoCircleOutlined,
+  MenuFoldOutlined,
+  QuestionCircleOutlined,
+  SettingOutlined,
 } from '@ant-design/icons';
 import { App as AntdApp, Button, ConfigProvider, Space, theme } from 'antd';
-import { useCallback, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import ChatList from './components/ChatList';
 import type { LayoutContext } from './layout-context';
 import ChatView from './pages/ChatView';
 import SettingsPage from './pages/SettingsPage';
 
-const BORDER = '1px solid rgba(255, 255, 255, 0.09)';
+const BORDER = '1px solid var(--app-border)';
 
 function MainLayout() {
   const navigate = useNavigate();
@@ -132,15 +132,24 @@ function MainLayout() {
 }
 
 export default function App() {
+  const [colorMode, setColorMode] = useState<'dark' | 'light'>(() =>
+    localStorage.getItem('color-mode') === 'light' ? 'light' : 'dark',
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = colorMode;
+    localStorage.setItem('color-mode', colorMode);
+  }, [colorMode]);
+
   return (
     <ConfigProvider
       theme={{
         algorithm: (seed, map) => ({
-          ...theme.darkAlgorithm(seed, map),
+          ...(colorMode === 'dark' ? theme.darkAlgorithm(seed, map) : theme.defaultAlgorithm(seed)),
           colorPrimary: '#B87333',
-          colorLink: '#d69a60',
-          colorLinkHover: '#e6b486',
-          colorLinkActive: '#b87333',
+          colorLink: colorMode === 'dark' ? '#d69a60' : '#855021',
+          colorLinkHover: colorMode === 'dark' ? '#e6b486' : '#a6642a',
+          colorLinkActive: colorMode === 'dark' ? '#b87333' : '#653a17',
         }),
         token: { colorPrimary: '#B87333' },
         components: { Button: { primaryColor: '#17120e' } },
@@ -149,7 +158,7 @@ export default function App() {
       <AntdApp style={{ height: '100%' }}>
         <Routes>
           <Route path="/" element={<Navigate to="/chat" replace />} />
-          <Route path="/settings/*" element={<SettingsPage />} />
+          <Route path="/settings/*" element={<SettingsPage colorMode={colorMode} onColorModeChange={setColorMode} />} />
           <Route element={<MainLayout />}>
             <Route path="/chat/:chatId?" element={<ChatView />} />
           </Route>

@@ -477,3 +477,92 @@
 .hljs-strong {
   font-weight: bold;
 }
+
+[data-theme='light'] .chat-view,
+[data-theme='light'] .chat-header,
+[data-theme='light'] .messages-container,
+[data-theme='light'] .input-container {
+  background: #f7f8f8;
+  border-color: #dedede;
+}
+
+[data-theme='light'] .message,
+[data-theme='light'] .message-assistant {
+  background: #ffffff;
+}
+
+[data-theme='light'] .message-user {
+  background: #f2e5d9;
+}
+
+[data-theme='light'] .thinking-block,
+[data-theme='light'] .source-modal-content {
+  background: #f3f4f4;
+  border-color: #d7d9d9;
+}
+
+[data-theme='light'] .thinking-block[open] .thinking-summary {
+  border-color: #d7d9d9;
+}
+
+[data-theme='light'] .thinking-summary,
+[data-theme='light'] .thinking-content,
+[data-theme='light'] .sources-row-label,
+[data-theme='light'] .source-modal-key,
+[data-theme='light'] .source-modal-value,
+[data-theme='light'] .source-modal-content {
+  color: #51575a;
+}
+
+[data-theme='light'] .source-chip {
+  background: #f8eee5;
+  border-color: #dfc5ae;
+  color: #71431f;
+}
+
+[data-theme='light'] .source-chip:hover {
+  background: #f0dfcf;
+  border-color: #b87333;
+  color: #532c10;
+}
+
+[data-theme='light'] .streaming-cursor,
+[data-theme='light'] .source-chip-index,
+[data-theme='light'] .markdown-body a {
+  color: #855021;
+}
+
+[data-theme='light'] .source-modal-divider,
+[data-theme='light'] .markdown-body hr {
+  background: #d7d9d9;
+}
+
+[data-theme='light'] .markdown-body,
+[data-theme='light'] .markdown-body h1,
+[data-theme='light'] .markdown-body h2,
+[data-theme='light'] .markdown-body h3,
+[data-theme='light'] .markdown-body h4,
+[data-theme='light'] .markdown-body h5,
+[data-theme='light'] .markdown-body h6 {
+  color: #202426;
+  border-color: #d7d9d9;
+}
+
+[data-theme='light'] .markdown-body blockquote {
+  color: #596164;
+  border-color: #c4c9c9;
+}
+
+[data-theme='light'] .markdown-body table th,
+[data-theme='light'] .markdown-body table td,
+[data-theme='light'] .markdown-body table tr {
+  border-color: #d7d9d9;
+}
+
+[data-theme='light'] .markdown-body table th {
+  background: #edf0f0;
+}
+
+[data-theme='light'] .markdown-body pre {
+  color: #e5e5e5;
+}
