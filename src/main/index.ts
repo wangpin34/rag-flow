@@ -159,7 +159,10 @@ app.whenReady().then(async () => {
 
       let models;
       if (provider.name.toLowerCase() === 'ollama') {
-        models = await providerApiService.listOllamaModels(provider.apiEndpoint || 'http://localhost:11434/api');
+        models = await providerApiService.listOllamaModels(
+          provider.apiEndpoint || 'http://localhost:11434/api',
+          apiKey || provider.apiKey || undefined
+        );
       } else if (provider.name.toLowerCase() === 'openai') {
         const key = apiKey || provider.apiKey || undefined;
         if (!key) throw new Error('API key required for OpenAI');

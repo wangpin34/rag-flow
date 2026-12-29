@@ -24,14 +24,16 @@ export class ProviderApiService {
   /**
    * List models from Ollama API
    */
-  async listOllamaModels(apiEndpoint: string): Promise<Array<{
+  async listOllamaModels(apiEndpoint: string, apiKey?: string): Promise<Array<{
     name: string;
     displayName: string;
     modelType: string;
     contextWindow: number | null;
   }>> {
     try {
-      const response = await fetch(`${apiEndpoint}/tags`);
+      const response = await fetch(`${apiEndpoint}/tags`, {
+        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+      });
       if (!response.ok) {
         throw new Error(`Failed to fetch Ollama models: ${response.statusText}`);
       }
@@ -186,9 +188,11 @@ export class ProviderApiService {
       const ollamaBase = endpoint.endsWith('/api') ? endpoint.slice(0, -4) : endpoint.replace(/\/$/, '');
 
       // Try the current Ollama embed API (v0.2+: POST /api/embed, body: { model, input })
+      const ollamaHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (apiKey) ollamaHeaders['Authorization'] = `Bearer ${apiKey}`;
       const response = await fetch(`${ollamaBase}/api/embed`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ollamaHeaders,
         body: JSON.stringify({ model: modelName, input: text }),
       });
       if (response.ok) {
@@ -200,7 +204,7 @@ export class ProviderApiService {
       // Fall back to legacy endpoint (Ollama < 0.2: POST /api/embeddings, body: { model, prompt })
       const legacy = await fetch(`${ollamaBase}/api/embeddings`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: ollamaHeaders,
         body: JSON.stringify({ model: modelName, prompt: text }),
       });
       if (!legacy.ok) throw new Error(`Ollama embedding error: ${legacy.statusText}`);

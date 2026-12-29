@@ -32,6 +32,7 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
   const [showAddModel, setShowAddModel] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
   const [apiKey, setApiKey] = useState('');
+  const [keyInput, setKeyInput] = useState('');
   const [modelForm, setModelForm] = useState(emptyModelForm);
 
   const isKnownProvider = useMemo(() => {
@@ -90,6 +91,21 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
     setApiKey('');
   };
 
+  const saveKey = async (value: string) => {
+    if (!providerId) return;
+    try {
+      await window.api.provider.update(providerId, { apiKey: value.trim() || null });
+      message.success(value.trim() ? 'API key saved' : 'API key cleared');
+      setKeyInput('');
+      await loadData();
+      onRefresh();
+    } catch (error: any) {
+      message.error(`Failed to save API key: ${error.message || error}`);
+    }
+  };
+
+  const handleSaveKey = () => saveKey(keyInput);
+
   const handleAddModel = async () => {
     if (!providerId || !modelForm.name || !modelForm.modelType) {
       message.error('Please fill in required fields');
@@ -141,6 +157,27 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
                 </Tag>
               </Descriptions.Item>
             </Descriptions>
+          </Card>
+
+          <Card size="small" title="API Token (optional for local services such as Ollama)">
+            <Space.Compact style={{ width: '100%' }}>
+              <Input.Password
+                value={keyInput}
+                placeholder={provider?.apiKey ? 'Token configured — enter new value to replace' : 'Enter API token'}
+                onChange={(e) => setKeyInput(e.target.value)}
+                onPressEnter={handleSaveKey}
+              />
+              <Button type="primary" disabled={!keyInput.trim()} onClick={handleSaveKey}>
+                Save
+              </Button>
+              <Button
+                danger
+                disabled={!provider?.apiKey}
+                onClick={() => saveKey('')}
+              >
+                Clear
+              </Button>
+            </Space.Compact>
           </Card>
 
           <Space>

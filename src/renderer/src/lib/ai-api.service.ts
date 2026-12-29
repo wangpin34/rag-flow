@@ -48,7 +48,8 @@ export class AiApiService {
     apiEndpoint: string,
     modelName: string,
     messages: ChatMessage[],
-    onChunk: (chunk: string) => void
+    onChunk: (chunk: string) => void,
+    apiKey?: string
   ): Promise<void> {
     const url = `${apiEndpoint}/chat`;
     
@@ -56,6 +57,7 @@ export class AiApiService {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
       body: JSON.stringify({
         model: modelName,
@@ -187,7 +189,7 @@ export class AiApiService {
     const normalizedProvider = providerName.toLowerCase();
 
     if (normalizedProvider === 'ollama') {
-      return this.callOllamaStream(apiEndpoint, modelName, messages, onChunk);
+      return this.callOllamaStream(apiEndpoint, modelName, messages, onChunk, apiKey);
     } else if (normalizedProvider === 'openai' || normalizedProvider === 'groq') {
       if (!apiKey) {
         throw new Error(`API key is required for ${providerName}`);
@@ -209,7 +211,8 @@ export class AiApiService {
   async callOllama(
     apiEndpoint: string,
     modelName: string,
-    messages: ChatMessage[]
+    messages: ChatMessage[],
+    apiKey?: string
   ): Promise<string> {
     const url = `${apiEndpoint}/chat`;
     
@@ -217,6 +220,7 @@ export class AiApiService {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
       body: JSON.stringify({
         model: modelName,
@@ -280,7 +284,7 @@ export class AiApiService {
     const normalizedProvider = providerName.toLowerCase();
 
     if (normalizedProvider === 'ollama') {
-      return this.callOllama(apiEndpoint, modelName, messages);
+      return this.callOllama(apiEndpoint, modelName, messages, apiKey);
     } else if (normalizedProvider === 'openai') {
       if (!apiKey) {
         throw new Error('API key is required for OpenAI');
