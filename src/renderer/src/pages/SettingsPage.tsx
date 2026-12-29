@@ -6,9 +6,9 @@ import KnowledgeBaseManager from '../components/KnowledgeBaseManager';
 import ProvidersPanel, { ModelsPanel } from './SettingsPanels';
 
 const navItems = [
-  { to: 'providers', label: 'Model Providers', icon: <DesktopOutlined /> },
-  { to: 'models', label: 'Models', icon: <SettingOutlined /> },
-  { to: 'knowledge', label: 'Knowledge Bases', icon: <BookOutlined /> },
+  { to: '/settings/providers', label: 'Model Providers', icon: <DesktopOutlined /> },
+  { to: '/settings/models', label: 'Models', icon: <SettingOutlined /> },
+  { to: '/settings/knowledge', label: 'Knowledge Bases', icon: <BookOutlined /> },
 ];
 
 interface SettingsPageProps {
@@ -83,7 +83,7 @@ export default function SettingsPage({ colorMode, onColorModeChange }: SettingsP
 
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <Routes>
-            <Route index element={<Navigate to="providers" replace />} />
+            <Route index element={<Navigate to="/settings/providers" replace />} />
             <Route
               path="providers"
               element={
