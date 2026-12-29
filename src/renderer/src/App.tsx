@@ -9,6 +9,7 @@ import { App as AntdApp, Button, ConfigProvider, Dropdown, theme } from 'antd';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import ChatList from './components/ChatList';
+import ThemeToggle from './components/ThemeToggle';
 import { TITLEBAR_HEIGHT, TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from './titlebar';
 import type { LayoutContext } from './layout-context';
 import ArchivedChats from './pages/ArchivedChats';
@@ -17,7 +18,12 @@ import SettingsPage from './pages/SettingsPage';
 
 const BORDER = '1px solid var(--app-border)';
 
-function MainLayout() {
+interface ThemeProps {
+  colorMode: 'dark' | 'light';
+  onColorModeChange: (mode: 'dark' | 'light') => void;
+}
+
+function MainLayout({ colorMode, onColorModeChange }: ThemeProps) {
   const navigate = useNavigate();
   const [chatListKey, setChatListKey] = useState(0);
   const [siderVisible, setSiderVisible] = useState(true);
@@ -72,6 +78,9 @@ function MainLayout() {
           title="New Chat"
           onClick={() => navigate('/chat')}
         />
+        <div style={{ marginLeft: 'auto' }}>
+          <ThemeToggle colorMode={colorMode} onChange={onColorModeChange} />
+        </div>
       </div>
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       {siderVisible && (
@@ -161,7 +170,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/chat" replace />} />
           <Route path="/settings/*" element={<SettingsPage colorMode={colorMode} onColorModeChange={setColorMode} />} />
-          <Route element={<MainLayout />}>
+          <Route element={<MainLayout colorMode={colorMode} onColorModeChange={setColorMode} />}>
             <Route path="/chat/:chatId?" element={<ChatView />} />
             <Route path="/archived" element={<ArchivedChats />} />
           </Route>

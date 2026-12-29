@@ -1,5 +1,6 @@
 import { ArrowLeftOutlined, BookOutlined, DesktopOutlined, SettingOutlined } from '@ant-design/icons';
-import { Button, Segmented, Typography } from 'antd';
+import { Button, Typography } from 'antd';
+import ThemeToggle from '../components/ThemeToggle';
 import { TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from '../titlebar';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import KnowledgeBaseManager from '../components/KnowledgeBaseManager';
@@ -36,14 +37,8 @@ export default function SettingsPage({ colorMode, onColorModeChange }: SettingsP
         <Typography.Title level={4} style={{ margin: 0, flexShrink: 0 }}>
           Settings
         </Typography.Title>
-        <div style={{ ...noDragRegion, marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          <Typography.Text>Appearance</Typography.Text>
-          <Segmented
-            aria-label="Appearance"
-            value={colorMode}
-            onChange={onColorModeChange}
-            options={[{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]}
-          />
+        <div style={{ marginLeft: 'auto' }}>
+          <ThemeToggle colorMode={colorMode} onChange={onColorModeChange} />
         </div>
       </div>
 
