@@ -1,5 +1,6 @@
 import { App, Button, Card, Descriptions, Drawer, Empty, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Tag } from 'antd';
 import { ReloadOutlined, PlusOutlined } from '@ant-design/icons';
+import ConnectionStatus, { ConnectionResult } from './ConnectionStatus';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface Props {
@@ -33,6 +34,8 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
   const [showApiKey, setShowApiKey] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [keyInput, setKeyInput] = useState('');
+  const [connection, setConnection] = useState<ConnectionResult>();
+  const [checking, setChecking] = useState(false);
   const [modelForm, setModelForm] = useState(emptyModelForm);
 
   const isKnownProvider = useMemo(() => {
@@ -52,7 +55,10 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
   }, [providerId, message]);
 
   useEffect(() => {
-    if (open) loadData();
+    if (open) {
+      setConnection(undefined);
+      loadData();
+    }
   }, [open, loadData]);
 
   const fetchModelsFromProvider = async (key?: string) => {
@@ -104,6 +110,19 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
     }
   };
 
+  const handleCheckConnection = async () => {
+    if (!providerId) return;
+    setChecking(true);
+    try {
+      // An unsaved token typed in the field is tested without persisting it
+      setConnection(await window.api.provider.checkConnection(providerId, keyInput.trim() || undefined));
+    } catch (error: any) {
+      setConnection({ ok: false, latencyMs: 0, error: error.message || String(error) });
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const handleSaveKey = () => saveKey(keyInput);
 
   const handleAddModel = async () => {
@@ -151,9 +170,22 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
             <Descriptions column={1} size="small">
               <Descriptions.Item label="Name">{provider?.name}</Descriptions.Item>
               <Descriptions.Item label="API Endpoint">{provider?.apiEndpoint || 'N/A'}</Descriptions.Item>
-              <Descriptions.Item label="Status">
-                <Tag color={provider?.isActive ? 'success' : 'default'}>
-                  {provider?.isActive ? 'Active' : 'Inactive'}
+              <Descriptions.Item label="Connection">
+                <Space>
+                  <ConnectionStatus result={connection} checking={checking} />
+                  <Button size="small" loading={checking} onClick={handleCheckConnection}>
+                    Test Connection
+                  </Button>
+                </Space>
+                {connection && !connection.ok && connection.error && (
+                  <div style={{ color: 'var(--ant-color-error, #ff4d4f)', fontSize: 12, marginTop: 4 }}>
+                    {connection.error}
+                  </div>
+                )}
+              </Descriptions.Item>
+              <Descriptions.Item label="Enabled">
+                <Tag color={provider?.isActive ? 'blue' : 'default'}>
+                  {provider?.isActive ? 'Enabled' : 'Disabled'}
                 </Tag>
               </Descriptions.Item>
             </Descriptions>

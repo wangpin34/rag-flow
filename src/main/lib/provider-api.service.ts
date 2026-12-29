@@ -20,7 +20,59 @@ interface OpenAIModel {
   owned_by: string;
 }
 
+export interface ConnectionCheckResult {
+  ok: boolean;
+  status?: number;
+  latencyMs: number;
+  error?: string;
+}
+
 export class ProviderApiService {
+  /**
+   * Check that a provider endpoint is reachable (and the token accepted, if provided)
+   * by calling its model-listing endpoint.
+   */
+  async checkConnection(
+    provider: { name: string; apiEndpoint?: string | null },
+    apiKey?: string
+  ): Promise<ConnectionCheckResult> {
+    const name = provider.name.toLowerCase();
+    const defaults: Record<string, string> = {
+      ollama: 'http://localhost:11434/api',
+      openai: 'https://api.openai.com/v1',
+      groq: 'https://api.groq.com/openai/v1',
+    };
+    const endpoint = (provider.apiEndpoint || defaults[name] || '').replace(/\/$/, '');
+    const started = Date.now();
+    if (!endpoint) {
+      return { ok: false, latencyMs: 0, error: 'No API endpoint configured' };
+    }
+
+    const url = `${endpoint}/${name === 'ollama' ? 'tags' : 'models'}`;
+    try {
+      const response = await fetch(url, {
+        headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+        signal: AbortSignal.timeout(8000),
+      });
+      const latencyMs = Date.now() - started;
+      if (response.ok) return { ok: true, status: response.status, latencyMs };
+      const error =
+        response.status === 401 || response.status === 403
+          ? `Authentication failed (${response.status}) - check the API token`
+          : `HTTP ${response.status} ${response.statusText}`.trim();
+      return { ok: false, status: response.status, latencyMs, error };
+    } catch (error: any) {
+      const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
+      return {
+        ok: false,
+        latencyMs: Date.now() - started,
+        error: timedOut
+          ? 'Connection timed out'
+          : error?.cause?.code || error?.cause?.errors?.[0]?.code || error?.message || String(error),
+      };
+    }
+  }
+
   /**
    * List models from Ollama API
    */

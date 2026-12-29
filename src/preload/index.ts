@@ -41,6 +41,8 @@ const api = {
     getStatistics: () => ipcRenderer.invoke('provider:getStatistics'),
     listModels: (providerId: number, apiKey?: string) => 
       ipcRenderer.invoke('provider:listModels', providerId, apiKey),
+    checkConnection: (providerId: number, apiKey?: string) =>
+      ipcRenderer.invoke('provider:checkConnection', providerId, apiKey),
   },
 
   // Model operations

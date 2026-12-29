@@ -30,6 +30,10 @@ declare global {
         toggleActive: (id: number) => Promise<any>;
         getStatistics: () => Promise<any>;
         listModels: (providerId: number, apiKey?: string) => Promise<any>;
+        checkConnection: (
+          providerId: number,
+          apiKey?: string
+        ) => Promise<{ ok: boolean; status?: number; latencyMs: number; error?: string }>;
       };
       model: {
         create: (data: any) => Promise<any>;

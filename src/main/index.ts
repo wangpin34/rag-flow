@@ -204,6 +204,12 @@ app.whenReady().then(async () => {
     }
   });
 
+  ipcMain.handle('provider:checkConnection', async (_event, providerId: number, apiKey?: string) => {
+    const provider = await providerService.findById(providerId);
+    if (!provider) throw new Error('Provider not found');
+    return providerApiService.checkConnection(provider, apiKey || provider.apiKey || undefined);
+  });
+
   // Model IPC handlers
   ipcMain.handle('model:create', async (_event, data) => {
     return modelService.create(data);

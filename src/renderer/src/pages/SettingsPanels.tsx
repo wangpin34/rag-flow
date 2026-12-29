@@ -2,6 +2,7 @@ import { App, Button, Form, Input, Modal, Select, Space, Switch, Table } from 'a
 import { PlusOutlined } from '@ant-design/icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ProviderDetails from '../components/ProviderDetails';
+import ConnectionStatus, { ConnectionResult } from '../components/ConnectionStatus';
 
 export default function ProvidersPanel() {
   const { message } = App.useApp();
@@ -9,6 +10,20 @@ export default function ProvidersPanel() {
   const [showAdd, setShowAdd] = useState(false);
   const [newProvider, setNewProvider] = useState({ name: '', apiEndpoint: '', apiKey: '' });
   const [detailsId, setDetailsId] = useState<number | null>(null);
+  const [connections, setConnections] = useState<Record<number, ConnectionResult>>({});
+  const [checking, setChecking] = useState<Record<number, boolean>>({});
+
+  const checkConnection = async (id: number) => {
+    setChecking((c) => ({ ...c, [id]: true }));
+    try {
+      const result = await window.api.provider.checkConnection(id);
+      setConnections((c) => ({ ...c, [id]: result }));
+    } catch (error: any) {
+      setConnections((c) => ({ ...c, [id]: { ok: false, latencyMs: 0, error: error.message || String(error) } }));
+    } finally {
+      setChecking((c) => ({ ...c, [id]: false }));
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -64,9 +79,21 @@ export default function ProvidersPanel() {
           { title: 'API Endpoint', dataIndex: 'apiEndpoint', ellipsis: true },
           { title: 'API Key', dataIndex: 'apiKey', render: (v: string) => (v ? '••••••••' : '—') },
           {
-            title: 'Active',
+            title: 'Connection',
+            width: 190,
+            render: (_: unknown, row: any) => (
+              <Space size={4}>
+                <ConnectionStatus result={connections[row.id]} checking={checking[row.id]} />
+                <Button size="small" type="link" loading={checking[row.id]} onClick={() => checkConnection(row.id)}>
+                  Test
+                </Button>
+              </Space>
+            ),
+          },
+          {
+            title: 'Enabled',
             dataIndex: 'isActive',
-            width: 80,
+            width: 90,
             render: (v: boolean, row: any) => <Switch checked={v} onChange={() => toggleActive(row.id)} />,
           },
           {
