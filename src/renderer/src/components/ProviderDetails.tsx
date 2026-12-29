@@ -1,5 +1,6 @@
 import { App, Button, Card, Descriptions, Drawer, Empty, Form, Input, InputNumber, Modal, Select, Space, Table, Tag } from 'antd';
 import { ReloadOutlined, PlusOutlined } from '@ant-design/icons';
+import { TITLEBAR_HEIGHT } from '../titlebar';
 import ConnectionStatus, { ConnectionResult } from './ConnectionStatus';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -154,7 +155,14 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
 
   return (
     <>
-      <Drawer open={open} onClose={onClose} width={600} title={`${provider?.name ?? ''} - Models`}>
+      <Drawer
+        open={open}
+        onClose={onClose}
+        width={600}
+        // Start below the title bar: its window-drag region swallows clicks on anything overlapping it
+        rootStyle={{ top: TITLEBAR_HEIGHT }}
+        title={`${provider?.name ?? ''} - Models`}
+      >
         <Space direction="vertical" size={16} style={{ width: '100%' }}>
           <Card size="small" title="Provider Information">
             <Descriptions column={1} size="small">
