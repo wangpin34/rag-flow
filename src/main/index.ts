@@ -179,29 +179,8 @@ app.whenReady().then(async () => {
         throw new Error(`Unsupported provider: ${provider.name}`);
       }
 
-      // Add models to database if they don't exist
-      const createdModels = [];
-      for (const modelData of models) {
-        const existing = await modelService.findByProviderAndName(providerId, modelData.name);
-        if (!existing) {
-          const created = await modelService.create({
-            provider: { connect: { id: providerId } },
-            name: modelData.name,
-            displayName: modelData.displayName,
-            modelType: modelData.modelType,
-            contextWindow: modelData.contextWindow,
-            embeddingDim: (modelData as any).embeddingDim || null,
-            isActive: false,
-          });
-          createdModels.push(created);
-        }
-      }
-
-      return {
-        total: models.length,
-        added: createdModels.length,
-        models: createdModels,
-      };
+      const result = await modelService.syncProviderModels(providerId, models);
+      return { total: models.length, ...result };
     } catch (error) {
       console.error('provider:listModels error:', error);
       throw error;
@@ -216,6 +195,18 @@ app.whenReady().then(async () => {
 
   // Model IPC handlers
   ipcMain.handle('model:create', async (_event, data) => {
+    const providerId: number | undefined = data?.provider?.connect?.id;
+    const existing = providerId ? await modelService.findByProviderAndName(providerId, data.name) : null;
+    if (existing) {
+      // A previously removed model that is still referenced by chats: bring it back
+      return modelService.update(existing.id, {
+        displayName: data.displayName,
+        modelType: data.modelType,
+        contextWindow: data.contextWindow,
+        embeddingDim: data.embeddingDim,
+        isActive: true,
+      });
+    }
     return modelService.create(data);
   });
 

@@ -79,7 +79,7 @@ export async function seedDatabase() {
         data: {
           ...model,
           providerId: ollama.id,
-          isActive: false, // Set to false by default, user enables after downloading
+          isActive: true,
         },
       });
     }
@@ -139,7 +139,7 @@ export async function seedDatabase() {
         data: {
           ...model,
           providerId: openai.id,
-          isActive: false,
+          isActive: true,
           config: null,
         },
       });
@@ -180,7 +180,7 @@ export async function seedDatabase() {
           providerId: groq.id,
           modelType: 'chat',
           embeddingDim: null,
-          isActive: false,
+          isActive: true,
           config: null,
         },
       });

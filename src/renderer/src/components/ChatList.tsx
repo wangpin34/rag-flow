@@ -1,5 +1,5 @@
 import { MessageOutlined } from '@ant-design/icons';
-import { Empty, List } from 'antd';
+import { Empty, List, Tag } from 'antd';
 import { useEffect, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router-dom';
 
@@ -8,6 +8,7 @@ interface Chat {
   title: string;
   preview: string;
   updatedAt: Date;
+  disabled: boolean;
 }
 
 interface Props {
@@ -40,6 +41,7 @@ export default function ChatList({ refreshKey }: Props) {
               title: chat.title,
               preview,
               updatedAt: new Date(chat.updatedAt),
+              disabled: chat.model?.isActive === false,
             };
           }),
         );
@@ -70,11 +72,21 @@ export default function ChatList({ refreshKey }: Props) {
             cursor: 'pointer',
             padding: '10px 16px',
             background: selectedChatId === chat.id ? 'rgba(184,115,51,0.16)' : undefined,
+            opacity: chat.disabled ? 0.55 : undefined,
           }}
         >
           <List.Item.Meta
             avatar={<MessageOutlined />}
-            title={chat.title}
+            title={
+              <>
+                {chat.title}
+                {chat.disabled && (
+                  <Tag style={{ marginLeft: 8 }} title="The model of this chat is no longer available">
+                    Disabled
+                  </Tag>
+                )}
+              </>
+            }
             description={chat.preview}
           />
         </List.Item>

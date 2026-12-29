@@ -159,7 +159,7 @@ export function ModelsPanel() {
   const load = useCallback(async () => {
     try {
       setProviders(await window.api.provider.findAll(true));
-      setModels(await window.api.model.findAll({ includeInactive: true }));
+      setModels(await window.api.model.findAll({ includeInactive: false }));
     } catch (error) {
       console.error('Error loading data:', error);
       message.error('Failed to load data');
@@ -178,16 +178,6 @@ export function ModelsPanel() {
     () => (providerFilter ? models.filter((m) => m.providerId === providerFilter) : models),
     [models, providerFilter],
   );
-
-  const toggleActive = async (id: number) => {
-    try {
-      await window.api.model.toggleActive(id);
-      await load();
-    } catch (error) {
-      message.error('Failed to toggle model status');
-      console.error(error);
-    }
-  };
 
   return (
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
@@ -208,11 +198,6 @@ export function ModelsPanel() {
           { title: 'Display Name', dataIndex: 'displayName' },
           { title: 'Type', dataIndex: 'modelType' },
           { title: 'Context Window', dataIndex: 'contextWindow' },
-          {
-            title: 'Active',
-            dataIndex: 'isActive',
-            render: (v: boolean, row: any) => <Switch checked={v} onChange={() => toggleActive(row.id)} />,
-          },
         ]}
       />
     </Space>

@@ -1,5 +1,5 @@
 import { FileTextOutlined, ReloadOutlined, QuestionCircleOutlined } from '@ant-design/icons';
-import { App, Button, Empty, Input, Modal, Select, Space, Spin, Typography } from 'antd';
+import { Alert, App, Button, Empty, Input, Modal, Select, Space, Spin, Typography } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import type { LayoutContext } from '../layout-context';
@@ -185,7 +185,7 @@ export default function ChatView() {
         if (cancelled || !chat) return;
         updateChat(chat);
         updateMessages(chat.messages || []);
-        setSelectedModelId(chat.modelId);
+        setSelectedModelId(chat.model?.isActive === false ? null : chat.modelId);
         setSelectedKbId(chat.collectionId ?? null);
       } catch (error) {
         console.error('Error loading chat:', error);
@@ -411,6 +411,15 @@ export default function ChatView() {
       <div className="chat-header">
         <Text strong>{currentChat?.title || 'New Chat'}</Text>
       </div>
+
+      {currentChat?.model?.isActive === false && currentChat.modelId !== selectedModelId && (
+        <Alert
+          type="warning"
+          showIcon
+          banner
+          message="The model used by this chat is no longer available. Select another model to continue."
+        />
+      )}
 
       <div className="messages-container" ref={messagesContainer}>
         {messages.length === 0 && (

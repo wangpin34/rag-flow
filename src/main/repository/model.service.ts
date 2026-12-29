@@ -162,6 +162,69 @@ class ModelService {
   }
 
   /**
+   * Make a provider's models match the list returned by its API.
+   * New models are added, existing ones are (re)activated, and models no longer
+   * listed are deleted - or deactivated when chats still reference them, so those
+   * chats can be shown as disabled.
+   */
+  async syncProviderModels(
+    providerId: number,
+    listed: Array<{
+      name: string;
+      displayName: string;
+      modelType: string;
+      contextWindow: number | null;
+      embeddingDim?: number | null;
+    }>,
+  ) {
+    const db = prismaService.db;
+    const existing = await db.model.findMany({
+      where: { providerId },
+      include: { _count: { select: { chats: true } } },
+    });
+    const byName = new Map(existing.map((m) => [m.name, m]));
+    const listedNames = new Set(listed.map((m) => m.name));
+    let added = 0;
+    let removed = 0;
+    let disabled = 0;
+
+    for (const item of listed) {
+      const current = byName.get(item.name);
+      if (!current) {
+        await db.model.create({
+          data: {
+            providerId,
+            name: item.name,
+            displayName: item.displayName,
+            modelType: item.modelType,
+            contextWindow: item.contextWindow,
+            embeddingDim: item.embeddingDim ?? null,
+            isActive: true,
+          },
+        });
+        added++;
+      } else if (!current.isActive) {
+        await db.model.update({ where: { id: current.id }, data: { isActive: true } });
+      }
+    }
+
+    for (const current of existing) {
+      if (listedNames.has(current.name)) continue;
+      if (current._count.chats > 0) {
+        if (current.isActive) {
+          await db.model.update({ where: { id: current.id }, data: { isActive: false } });
+        }
+        disabled++;
+      } else {
+        await db.model.delete({ where: { id: current.id } });
+        removed++;
+      }
+    }
+
+    return { added, removed, disabled };
+  }
+
+  /**
    * Get model statistics
    */
   async getStatistics() {

@@ -1,4 +1,4 @@
-import { App, Button, Card, Descriptions, Drawer, Empty, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Tag } from 'antd';
+import { App, Button, Card, Descriptions, Drawer, Empty, Form, Input, InputNumber, Modal, Select, Space, Table, Tag } from 'antd';
 import { ReloadOutlined, PlusOutlined } from '@ant-design/icons';
 import ConnectionStatus, { ConnectionResult } from './ConnectionStatus';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -22,7 +22,6 @@ const emptyModelForm = {
   modelType: 'chat',
   contextWindow: null as number | null,
   embeddingDim: null as number | null,
-  isActive: false,
 };
 
 export default function ProviderDetails({ open, providerId, onClose, onRefresh }: Props) {
@@ -47,7 +46,7 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
     if (!providerId) return;
     try {
       setProvider(await window.api.provider.findById(providerId));
-      setModels(await window.api.model.findByProviderId(providerId, true));
+      setModels(await window.api.model.findByProviderId(providerId, false));
     } catch (error) {
       console.error('Error loading provider details:', error);
       message.error('Failed to load provider details');
@@ -66,7 +65,10 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
     setLoadingModels(true);
     try {
       const result = await window.api.provider.listModels(providerId, key);
-      message.success(`Found ${result.total} models, added ${result.added} new models`);
+      message.success(
+        `Found ${result.total} models: ${result.added} added, ${result.removed} removed` +
+          (result.disabled ? `, ${result.disabled} still used by chats (now unavailable)` : ''),
+      );
       await loadData();
       onRefresh();
     } catch (error: any) {
@@ -138,7 +140,6 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
         modelType: modelForm.modelType,
         contextWindow: modelForm.contextWindow,
         embeddingDim: modelForm.embeddingDim,
-        isActive: modelForm.isActive,
       });
       message.success('Model added successfully');
       setShowAddModel(false);
@@ -148,17 +149,6 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
     } catch (error: any) {
       console.error('Error adding model:', error);
       message.error(`Failed to add model: ${error.message || error}`);
-    }
-  };
-
-  const toggleModelActive = async (modelId: number) => {
-    try {
-      await window.api.model.toggleActive(modelId);
-      await loadData();
-      onRefresh();
-    } catch (error) {
-      console.error('Error toggling model:', error);
-      message.error('Failed to toggle model status');
     }
   };
 
@@ -235,14 +225,6 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
                 { title: 'Name', dataIndex: 'name', ellipsis: true },
                 { title: 'Type', dataIndex: 'modelType', width: 100 },
                 { title: 'Context', dataIndex: 'contextWindow', width: 100 },
-                {
-                  title: 'Active',
-                  dataIndex: 'isActive',
-                  width: 80,
-                  render: (value: boolean, row: any) => (
-                    <Switch checked={value} onChange={() => toggleModelActive(row.id)} />
-                  ),
-                },
               ]}
             />
           </Card>
@@ -300,12 +282,6 @@ export default function ProviderDetails({ open, providerId, onClose, onRefresh }
               />
             </Form.Item>
           )}
-          <Form.Item label="Active">
-            <Switch
-              checked={modelForm.isActive}
-              onChange={(isActive) => setModelForm({ ...modelForm, isActive })}
-            />
-          </Form.Item>
         </Form>
       </Modal>
 
