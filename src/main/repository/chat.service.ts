@@ -17,6 +17,8 @@ export interface UpdateChatData {
   title?: string;
   modelId?: number;
   collectionId?: number | null;
+  isPinned?: boolean;
+  isArchived?: boolean;
 }
 
 class ChatService {
@@ -62,18 +64,19 @@ class ChatService {
   }
 
   /**
-   * Find all chats with pagination and ordering
+   * Find chats (active by default, or archived) with pagination.
+   * Pinned chats come first, then most recently updated.
    */
-  async findAll(page: number = 1, pageSize: number = 20) {
+  async findAll(page: number = 1, pageSize: number = 20, archived: boolean = false) {
     const skip = (page - 1) * pageSize;
+    const where = { isArchived: archived };
     
     const [chats, total] = await Promise.all([
       prismaService.db.chat.findMany({
+        where,
         skip,
         take: pageSize,
-        orderBy: {
-          updatedAt: 'desc',
-        },
+        orderBy: [{ isPinned: 'desc' }, { updatedAt: 'desc' }],
         include: {
           model: {
             include: {
@@ -88,7 +91,7 @@ class ChatService {
           },
         },
       }),
-      prismaService.db.chat.count(),
+      prismaService.db.chat.count({ where }),
     ]);
 
     return {
@@ -104,9 +107,14 @@ class ChatService {
    * Update a chat
    */
   async update(id: number, data: UpdateChatData) {
+    // Pinning/archiving is organisation, not activity: keep the recency order intact
+    const organisationOnly = Object.keys(data).every((k) => k === 'isPinned' || k === 'isArchived');
+    const current = organisationOnly
+      ? await prismaService.db.chat.findUnique({ where: { id }, select: { updatedAt: true } })
+      : null;
     return prismaService.db.chat.update({
       where: { id },
-      data,
+      data: current ? { ...data, updatedAt: current.updatedAt } : data,
       include: {
         model: {
           include: {

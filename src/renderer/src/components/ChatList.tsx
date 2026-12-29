@@ -1,5 +1,5 @@
-import { MessageOutlined } from '@ant-design/icons';
-import { Empty, List, Tag } from 'antd';
+import { InboxOutlined, MessageOutlined, MoreOutlined, PushpinFilled, PushpinOutlined } from '@ant-design/icons';
+import { App, Button, Dropdown, Empty, List, Tag } from 'antd';
 import { useEffect, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router-dom';
 
@@ -9,13 +9,16 @@ interface Chat {
   preview: string;
   updatedAt: Date;
   disabled: boolean;
+  isPinned: boolean;
 }
 
 interface Props {
   refreshKey: number;
+  onChanged: () => void;
 }
 
-export default function ChatList({ refreshKey }: Props) {
+export default function ChatList({ refreshKey, onChanged }: Props) {
+  const { message } = App.useApp();
   const navigate = useNavigate();
   const match = useMatch('/chat/:chatId');
   const selectedChatId = match?.params.chatId ? Number(match.params.chatId) : null;
@@ -42,6 +45,7 @@ export default function ChatList({ refreshKey }: Props) {
               preview,
               updatedAt: new Date(chat.updatedAt),
               disabled: chat.model?.isActive === false,
+              isPinned: chat.isPinned,
             };
           }),
         );
@@ -55,6 +59,17 @@ export default function ChatList({ refreshKey }: Props) {
       cancelled = true;
     };
   }, [refreshKey]);
+
+  const updateChat = async (chat: Chat, data: { isPinned?: boolean; isArchived?: boolean }) => {
+    try {
+      await window.api.chat.update(chat.id, data);
+      if (data.isArchived && selectedChatId === chat.id) navigate('/chat');
+      onChanged();
+    } catch (error) {
+      console.error('Error updating chat:', error);
+      message.error('Failed to update chat');
+    }
+  };
 
   if (!loading && chats.length === 0) {
     return <Empty description="No chats yet" style={{ marginTop: 60 }} />;
@@ -74,9 +89,45 @@ export default function ChatList({ refreshKey }: Props) {
             background: selectedChatId === chat.id ? 'rgba(184,115,51,0.16)' : undefined,
             opacity: chat.disabled ? 0.55 : undefined,
           }}
+          actions={[
+            <Dropdown
+              key="more"
+              trigger={['click']}
+              menu={{
+                items: [
+                  {
+                    key: 'pin',
+                    icon: chat.isPinned ? <PushpinFilled /> : <PushpinOutlined />,
+                    label: chat.isPinned ? 'Unpin' : 'Pin',
+                    onClick: ({ domEvent }) => {
+                      domEvent.stopPropagation();
+                      updateChat(chat, { isPinned: !chat.isPinned });
+                    },
+                  },
+                  {
+                    key: 'archive',
+                    icon: <InboxOutlined />,
+                    label: 'Archive',
+                    onClick: ({ domEvent }) => {
+                      domEvent.stopPropagation();
+                      updateChat(chat, { isArchived: true });
+                    },
+                  },
+                ],
+              }}
+            >
+              <Button
+                type="text"
+                size="small"
+                icon={<MoreOutlined />}
+                title="Chat actions"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Dropdown>,
+          ]}
         >
           <List.Item.Meta
-            avatar={<MessageOutlined />}
+            avatar={chat.isPinned ? <PushpinFilled style={{ color: '#B87333' }} /> : <MessageOutlined />}
             title={
               <>
                 {chat.title}

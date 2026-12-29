@@ -53,7 +53,7 @@ declare global {
       chat: {
         create: (data: any) => Promise<any>;
         findById: (id: number) => Promise<any>;
-        findAll: (page?: number, pageSize?: number) => Promise<any>;
+        findAll: (page?: number, pageSize?: number, archived?: boolean) => Promise<any>;
         update: (id: number, data: any) => Promise<any>;
         delete: (id: number) => Promise<any>;
         addMessage: (data: any) => Promise<any>;

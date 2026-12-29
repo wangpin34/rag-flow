@@ -102,6 +102,8 @@ model Chat {
   modelId      Int
   model        Model     @relation(fields: [modelId], references: [id])
   collectionId Int?      // Optional linked knowledge base
+  isPinned     Boolean   @default(false)
+  isArchived   Boolean   @default(false)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   messages     Message[]

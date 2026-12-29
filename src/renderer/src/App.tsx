@@ -1,14 +1,17 @@
 import {
   EditOutlined,
+  EllipsisOutlined,
+  InboxOutlined,
   MenuFoldOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
-import { App as AntdApp, Button, ConfigProvider, theme } from 'antd';
+import { App as AntdApp, Button, ConfigProvider, Dropdown, theme } from 'antd';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import ChatList from './components/ChatList';
 import { TITLEBAR_HEIGHT, TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from './titlebar';
 import type { LayoutContext } from './layout-context';
+import ArchivedChats from './pages/ArchivedChats';
 import ChatView from './pages/ChatView';
 import SettingsPage from './pages/SettingsPage';
 
@@ -98,18 +101,23 @@ function MainLayout() {
             onPointerUp={onResizeEnd}
           />
           <div style={{ flex: 1, overflowY: 'auto' }}>
-            <ChatList refreshKey={chatListKey} />
+            <ChatList refreshKey={chatListKey} onChanged={refreshChatList} />
           </div>
           <div style={{ padding: 8, borderTop: BORDER }}>
-            <Button
-              type="text"
-              block
-              icon={<SettingOutlined />}
-              onClick={() => navigate('/settings')}
-              style={{ justifyContent: 'flex-start' }}
+            <Dropdown
+              trigger={['click']}
+              placement="topLeft"
+              menu={{
+                items: [
+                  { key: 'settings', icon: <SettingOutlined />, label: 'Settings', onClick: () => navigate('/settings') },
+                  { key: 'archived', icon: <InboxOutlined />, label: 'Archived', onClick: () => navigate('/archived') },
+                ],
+              }}
             >
-              Settings
-            </Button>
+              <Button type="text" block icon={<EllipsisOutlined />} style={{ justifyContent: 'flex-start' }}>
+                More
+              </Button>
+            </Dropdown>
           </div>
         </aside>
       )}
@@ -155,6 +163,7 @@ export default function App() {
           <Route path="/settings/*" element={<SettingsPage colorMode={colorMode} onColorModeChange={setColorMode} />} />
           <Route element={<MainLayout />}>
             <Route path="/chat/:chatId?" element={<ChatView />} />
+            <Route path="/archived" element={<ArchivedChats />} />
           </Route>
         </Routes>
       </AntdApp>

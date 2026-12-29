@@ -263,8 +263,8 @@ app.whenReady().then(async () => {
     return chatService.findById(id);
   });
 
-  ipcMain.handle('chat:findAll', async (_event, page?: number, pageSize?: number) => {
-    return chatService.findAll(page, pageSize);
+  ipcMain.handle('chat:findAll', async (_event, page?: number, pageSize?: number, archived?: boolean) => {
+    return chatService.findAll(page, pageSize, archived);
   });
 
   ipcMain.handle('chat:update', async (_event, id: number, data) => {

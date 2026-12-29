@@ -78,8 +78,8 @@ const api = {
   chat: {
     create: (data: any) => ipcRenderer.invoke('chat:create', data),
     findById: (id: number) => ipcRenderer.invoke('chat:findById', id),
-    findAll: (page?: number, pageSize?: number) => 
-      ipcRenderer.invoke('chat:findAll', page, pageSize),
+    findAll: (page?: number, pageSize?: number, archived?: boolean) => 
+      ipcRenderer.invoke('chat:findAll', page, pageSize, archived),
     update: (id: number, data: any) => ipcRenderer.invoke('chat:update', id, data),
     delete: (id: number) => ipcRenderer.invoke('chat:delete', id),
     addMessage: (data: any) => ipcRenderer.invoke('chat:addMessage', data),
