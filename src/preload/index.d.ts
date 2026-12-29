@@ -4,6 +4,7 @@ declare global {
   interface Window {
     electron: ElectronAPI;
     api: {
+      onNavigate: (callback: (path: string) => void) => () => void;
       document: {
         create: (data: any) => Promise<any>;
         findById: (id: number) => Promise<any>;

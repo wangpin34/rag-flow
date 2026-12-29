@@ -3,6 +3,7 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { join } from 'path';
 // import icon from '../../resources/icon.png?asset';
 import { documentProcessorService } from './lib/document-processor.service';
+import { setupApplicationMenu } from './menu';
 import { providerApiService } from './lib/provider-api.service';
 import { vectorDatabaseService } from './lib/vector-database.service';
 import { chatService } from './repository/chat.service';
@@ -21,6 +22,9 @@ function createWindow(): void {
     height: 670,
     show: false,
     autoHideMenuBar: true,
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset' as const, trafficLightPosition: { x: 16, y: 13 } }
+      : {}),
     // ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.mjs'),
@@ -493,6 +497,7 @@ app.whenReady().then(async () => {
     return chunks;
   });
 
+  setupApplicationMenu();
   createWindow();
 
   app.on('activate', function () {

@@ -409,28 +409,7 @@ export default function ChatView() {
   return (
     <div className="chat-view">
       <div className="chat-header">
-        <Space align="center" style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Text strong>{currentChat?.title || 'New Chat'}</Text>
-          <Space align="center" size={8}>
-            <Select
-              value={selectedKbId ?? undefined}
-              options={kbOptions}
-              placeholder="No knowledge base"
-              allowClear
-              style={{ width: 200 }}
-              onChange={handleKbChange}
-            />
-            <Select
-              value={selectedModelId ?? undefined}
-              options={modelOptions}
-              placeholder="Select Model"
-              style={{ width: 220 }}
-              showSearch
-              optionFilterProp="label"
-              onChange={handleModelChange}
-            />
-          </Space>
-        </Space>
+        <Text strong>{currentChat?.title || 'New Chat'}</Text>
       </div>
 
       <div className="messages-container" ref={messagesContainer}>
@@ -569,8 +548,31 @@ export default function ChatView() {
               handleSendMessage();
             }}
           />
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <Space size={6} style={{ minWidth: 0 }}>
+              <Select
+                size="small"
+                value={selectedKbId ?? undefined}
+                options={kbOptions}
+                placeholder="No knowledge base"
+                allowClear
+                style={{ width: 150 }}
+                onChange={handleKbChange}
+              />
+              <Select
+                size="small"
+                value={selectedModelId ?? undefined}
+                options={modelOptions}
+                placeholder="Select Model"
+                style={{ width: 180 }}
+                showSearch
+                optionFilterProp="label"
+                popupMatchSelectWidth={false}
+                onChange={handleModelChange}
+              />
+            </Space>
             <Button
+              size="small"
               type="primary"
               disabled={!userInput.trim() || isLoading || !selectedModelId}
               loading={isLoading}

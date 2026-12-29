@@ -1,5 +1,6 @@
 import { ArrowLeftOutlined, BookOutlined, DesktopOutlined, SettingOutlined } from '@ant-design/icons';
 import { Button, Segmented, Typography } from 'antd';
+import { TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from '../titlebar';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import KnowledgeBaseManager from '../components/KnowledgeBaseManager';
 import ProvidersPanel, { ModelsPanel } from './SettingsPanels';
@@ -26,15 +27,16 @@ export default function SettingsPage({ colorMode, onColorModeChange }: SettingsP
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 12,
-          padding: '12px 20px',
+          padding: `12px 20px 12px ${20 + TRAFFIC_LIGHT_PAD}px`,
           borderBottom: '1px solid var(--app-border)',
+          ...dragRegion,
         }}
       >
-        <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/chat')} title="Back to chat" />
+        <Button style={noDragRegion} type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/chat')} title="Back to chat" />
         <Typography.Title level={4} style={{ margin: 0, flexShrink: 0 }}>
           Settings
         </Typography.Title>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <div style={{ ...noDragRegion, marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
           <Typography.Text>Appearance</Typography.Text>
           <Segmented
             aria-label="Appearance"

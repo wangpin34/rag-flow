@@ -3,6 +3,14 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 // Custom APIs for renderer
 const api = {
+  onNavigate: (callback: (path: string) => void) => {
+    const listener = (_event: unknown, path: string) => callback(path);
+    ipcRenderer.on('app:navigate', listener);
+    return () => {
+      ipcRenderer.removeListener('app:navigate', listener);
+    };
+  },
+
   // Document operations
   document: {
     create: (data: any) => ipcRenderer.invoke('document:create', data),

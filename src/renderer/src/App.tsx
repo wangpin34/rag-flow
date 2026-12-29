@@ -1,14 +1,13 @@
 import {
   EditOutlined,
-  InfoCircleOutlined,
   MenuFoldOutlined,
-  QuestionCircleOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
-import { App as AntdApp, Button, ConfigProvider, Space, theme } from 'antd';
+import { App as AntdApp, Button, ConfigProvider, theme } from 'antd';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Navigate, Outlet, Route, Routes, useNavigate } from 'react-router-dom';
 import ChatList from './components/ChatList';
+import { TITLEBAR_HEIGHT, TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from './titlebar';
 import type { LayoutContext } from './layout-context';
 import ChatView from './pages/ChatView';
 import SettingsPage from './pages/SettingsPage';
@@ -39,7 +38,39 @@ function MainLayout() {
   };
 
   return (
-    <div style={{ display: 'flex', height: '100vh' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+      <div
+        style={{
+          ...dragRegion,
+          height: TITLEBAR_HEIGHT,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: `0 16px 0 ${TRAFFIC_LIGHT_PAD + 16}px`,
+          borderBottom: BORDER,
+        }}
+      >
+        <Button
+          style={noDragRegion}
+          shape="circle"
+          size="small"
+          type="text"
+          icon={<MenuFoldOutlined rotate={siderVisible ? 0 : 180} />}
+          title={siderVisible ? 'Hide sidebar' : 'Show sidebar'}
+          onClick={() => setSiderVisible((v) => !v)}
+        />
+        <Button
+          style={noDragRegion}
+          shape="circle"
+          size="small"
+          type="text"
+          icon={<EditOutlined />}
+          title="New Chat"
+          onClick={() => navigate('/chat')}
+        />
+      </div>
+      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       {siderVisible && (
         <aside
           style={{
@@ -66,30 +97,12 @@ function MainLayout() {
             onPointerMove={onResizeMove}
             onPointerUp={onResizeEnd}
           />
-          <div
-            style={{
-              padding: '12px 16px 8px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <Button
-              shape="circle"
-              icon={<MenuFoldOutlined />}
-              title="Hide sidebar"
-              onClick={() => setSiderVisible(false)}
-            />
-            <Button
-              shape="circle"
-              type="primary"
-              icon={<EditOutlined />}
-              title="New Chat"
-              onClick={() => navigate('/chat')}
-            />
+          <div style={{ flex: 1, overflowY: 'auto' }}>
+            <ChatList refreshKey={chatListKey} />
           </div>
-          <div style={{ padding: '4px 16px 12px' }}>
+          <div style={{ padding: 8, borderTop: BORDER }}>
             <Button
+              type="text"
               block
               icon={<SettingOutlined />}
               onClick={() => navigate('/settings')}
@@ -98,40 +111,21 @@ function MainLayout() {
               Settings
             </Button>
           </div>
-          <div style={{ flex: 1, overflowY: 'auto' }}>
-            <ChatList refreshKey={chatListKey} />
-          </div>
-          <div style={{ padding: 8, borderTop: BORDER }}>
-            <Space direction="vertical" size={4} style={{ width: '100%' }}>
-              <Button type="text" block icon={<InfoCircleOutlined />} onClick={() => console.log('About clicked')}>
-                About
-              </Button>
-              <Button type="text" block icon={<QuestionCircleOutlined />} onClick={() => console.log('Help clicked')}>
-                Help
-              </Button>
-            </Space>
-          </div>
         </aside>
       )}
 
       <main style={{ flex: 1, minWidth: 0, position: 'relative', overflow: 'hidden' }}>
-        {!siderVisible && (
-          <div style={{ position: 'absolute', top: 12, left: 12, zIndex: 10 }}>
-            <Button
-              shape="circle"
-              icon={<MenuFoldOutlined rotate={180} />}
-              title="Show sidebar"
-              onClick={() => setSiderVisible(true)}
-            />
-          </div>
-        )}
         <Outlet context={{ refreshChatList } satisfies LayoutContext} />
       </main>
+      </div>
     </div>
   );
 }
 
 export default function App() {
+  const navigate = useNavigate();
+  useEffect(() => window.api.onNavigate((path) => navigate(path)), [navigate]);
+
   const [colorMode, setColorMode] = useState<'dark' | 'light'>(() =>
     localStorage.getItem('color-mode') === 'light' ? 'light' : 'dark',
   );
