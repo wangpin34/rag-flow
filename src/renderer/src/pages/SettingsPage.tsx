@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined, BookOutlined, DesktopOutlined, SettingOutlined } from '@ant-design/icons';
 import { Button, Typography } from 'antd';
 import ThemeToggle from '../components/ThemeToggle';
-import { TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from '../titlebar';
+import { TITLEBAR_HEIGHT, TRAFFIC_LIGHT_PAD, dragRegion, noDragRegion } from '../titlebar';
 import { NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import KnowledgeBaseManager from '../components/KnowledgeBaseManager';
 import ProvidersPanel, { ModelsPanel } from './SettingsPanels';
@@ -26,17 +26,18 @@ export default function SettingsPage({ colorMode, onColorModeChange }: SettingsP
         style={{
           display: 'flex',
           alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 12,
-          padding: `12px 20px 12px ${20 + TRAFFIC_LIGHT_PAD}px`,
+          gap: 8,
+          height: TITLEBAR_HEIGHT,
+          flexShrink: 0,
+          padding: `0 16px 0 ${TRAFFIC_LIGHT_PAD + 16}px`,
           borderBottom: '1px solid var(--app-border)',
           ...dragRegion,
         }}
       >
-        <Button style={noDragRegion} type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/chat')} title="Back to chat" />
-        <Typography.Title level={4} style={{ margin: 0, flexShrink: 0 }}>
+        <Button style={noDragRegion} shape="circle" size="small" type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/chat')} title="Back to chat" />
+        <Typography.Text strong style={{ flexShrink: 0 }}>
           Settings
-        </Typography.Title>
+        </Typography.Text>
         <div style={{ marginLeft: 'auto' }}>
           <ThemeToggle colorMode={colorMode} onChange={onColorModeChange} />
         </div>
